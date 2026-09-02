@@ -4,6 +4,11 @@ This project demonstrates a very simple LSSS plugin implemented in Kotlin.
 
 ## Preparations
 
+This project is built and run with the same JDK as LSSS itself, so make sure Gradle uses that JDK,
+for example by setting `JAVA_HOME`.
+See [Building and running LSSS](https://github.com/marec-open-source/lsss#building-and-running-lsss)
+for the required Java version.
+
 Set the environment variable `LSSS_SOURCE_DIR` to the directory where the
 [LSSS source code](https://github.com/marec-open-source/lsss)
 is checked out, and execute:
@@ -28,11 +33,11 @@ For building the plugin zip file, execute:
 ./gradlew distZip
 ```
 
-The result is `build/distributions/lsssPluginHelloKotlin.zip`.
+The result is `build/distributions/lsssPluginHelloKotlin-0.1.zip`.
 
 ## Installing the plugin in LSSS
 
-For installing the plugin in LSSS, unzip `lsssPluginKotlin.zip`
+For installing the plugin in LSSS, unzip `lsssPluginHelloKotlin-0.1.zip`
 in `$HOME/.ApplicationData/lsss/plugins`.
 After unzipping the plugin jar file should be located at
-`$HOME/.ApplicationData/lsss/plugins/helloKotlin/lib/lsssPluginHelloKotlin.jar`.
+`$HOME/.ApplicationData/lsss/plugins/helloKotlin/lib/lsssPluginHelloKotlin-0.1.jar`.

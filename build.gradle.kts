@@ -1,10 +1,15 @@
 plugins {
-    kotlin("jvm") version "2.2.20"
+    kotlin("jvm") version "2.4.10"
 }
 
 version = "0.1"
 
-val lsssSourceDir = file(System.getenv("LSSS_SOURCE_DIR"))
+val lsssSourceDir = file(
+    System.getenv("LSSS_SOURCE_DIR")
+        ?: throw GradleException("Environment variable LSSS_SOURCE_DIR is not set - see README.md")
+)
+
+val lsssGradlew = lsssSourceDir.resolve(if (File.separator == "/") "gradlew" else "gradlew.bat")
 
 repositories {
     mavenCentral()
@@ -13,7 +18,7 @@ repositories {
     }
 }
 
-val myLibsConfiguration by configurations.registering
+val myLibsConfiguration = configurations.register("myLibsConfiguration")
 
 dependencies {
     compileOnly("no.marec.lsss:marec-lsss-api:1.0.0")
@@ -23,33 +28,39 @@ dependencies {
 
 tasks.register<Exec>("prepareLsssSourceDir") {
     group = "lsss-plugin"
+    description = "Builds the LSSS distribution in LSSS_SOURCE_DIR - needed before running runLsss"
     workingDir = lsssSourceDir
     commandLine(
-        if (File.separator == "/") "gradlew" else "gradlew.bat",
+        lsssGradlew,
         ":lsss:release:dist",
     )
 }
 
-val dist = tasks.register<Copy>("dist") {
+val dist = tasks.register<Sync>("dist") {
     group = "lsss-plugin"
-    dependsOn(tasks.jar)
+    description = "Assembles the plugin jar and its libraries into the exploded plugin directory"
     into(layout.buildDirectory.dir("exploded"))
     into("lib") {
-        from(tasks.jar.get().archiveFile)
+        from(tasks.jar)
         from(myLibsConfiguration)
     }
 }
 
-tasks.register<Zip>("distZip") {
+val distZip = tasks.register<Zip>("distZip") {
     group = "lsss-plugin"
-    dependsOn(dist)
+    description = "Builds the plugin distribution zip file, ready to be installed in LSSS"
     into("helloKotlin") {
-        from(dist.get().destinationDir)
+        from(dist)
     }
+}
+
+tasks.assemble {
+    dependsOn(distZip)
 }
 
 tasks.register<JavaExec>("runLsss") {
     group = "lsss-plugin"
+    description = "Runs LSSS from LSSS_SOURCE_DIR with this plugin loaded"
     classpath(sourceSets.main.get().runtimeClasspath)
     mainClass = "no.marec.lsss.api.util.development.DevStartLsssMain"
 }
